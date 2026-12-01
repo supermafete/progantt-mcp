@@ -1,0 +1,35 @@
+# Type-checks the server on every push and pull request.
+#
+# `npm run build` is a bare `tsc`, so this is the type-check: there is no
+# linter, formatter or test suite in this project. It has to pass on both the
+# minimum supported Node (20, per "engines") and the version the production
+# image actually runs (22, see the Dockerfile), because NodeNext resolution
+# behaves differently between them.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
